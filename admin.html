@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fresh Basket Admin Panel</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="loginBox" style="text-align:center;margin-top:50px;">
+<h2>🔐 Admin Login</h2>
+
+<input type="password" id="password" placeholder="Enter Password">
+<br><br>
+
+<button onclick="login()">Login</button>
+</div>
+
+<div id="adminContent" style="display:none;">
+
+<h1>📦 Fresh Basket Admin Panel</h1>
+<h2>📊 Dashboard</h2>
+
+<div id="dashboard" style="display:flex;gap:20px;flex-wrap:wrap;margin-bottom:20px;">
+
+<div class="card">
+<h3>Total Orders</h3>
+<h2 id="totalOrders">0</h2>
+</div>
+
+<div class="card">
+<h3>Pending</h3>
+<h2 id="pendingOrders">0</h2>
+</div>
+
+<div class="card">
+<h3>Delivered</h3>
+<h2 id="deliveredOrders">0</h2>
+</div>
+
+<div class="card">
+<h3>Total Sales</h3>
+<h2 id="totalSales">₹0</h2>
+</div>
+
+</div>
+<h2>➕ Add Product</h2>
+
+<input type="text" id="pname" placeholder="Product Name">
+<input type="number" id="pprice" placeholder="Price">
+<input type="number" id="pstock" placeholder="Stock">
+<input type="file" id="pimage" accept="image/*">
+<button id="addBtn" onclick="addProduct()">Add Product</button>
+<input type="text" id="searchProduct" placeholder="🔍 Search Product..." onkeyup="searchProducts()">
+<hr>
+
+
+<hr>
+
+<div id="orders"></div>
+
+<hr>
+
+<div id="products"></div>
+<div id="orders"></div>
+
+<hr>
+
+<div id="products"></div>
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+
+import {
+getFirestore,
+collection,
+getDocs,
+getDoc,
+onSnapshot,
+query,
+where,
+orderBy,
+addDoc,
+deleteDoc,
+updateDoc,
+doc
+} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
+const firebaseConfig = {
+apiKey: "AIzaSyD3D91w26PjdYe0Go_3iUK9kJb533Sw5vT0",
+authDomain: "fresh-basket-mayapur.firebaseapp.com",
+projectId: "fresh-basket-mayapur",
+storageBucket: "fresh-basket-mayapur.firebasestorage.app",
+messagingSenderId: "440818978491",
+appId: "1:440818978491:web:2e7a8f74b951e85a62239e"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+window.login = async function(){
+
+const pass=document.getElementById("password").value;
+
+if(pass!="1234"){
+alert("Wrong Password");
+return;
+}
+
+
+document.getElementById("loginBox").style.display = "none";
+document.getElementById("adminContent").style.display = "block";
+loadOrders();
+loadProducts();
+
+}
+
+
+async function loadOrders() {
+
+const ordersDiv = document.getElementById("orders");
+
+const q = query(collection(db, "orders"), orderBy("createdAt", "desc"));
+
+onSnapshot(q, (snapshot) => {
+
+    ordersDiv.innerHTML = "";
+document.getElementById("totalOrders").innerText = 0;
+document.getElementById("pendingOrders").innerText = 0;
+document.getElementById("deliveredOrders").innerText = 0;
+document.getElementById("totalSales").innerText = "₹0";
+    let total = 0;
+    let pending = 0;
+    let delivered = 0;
+    let sales = 0;
+
+    snapshot.forEach((orderDoc) => {
+
+        const order = orderDoc.data();
+
+        total++;
+
+        if (order.status === "Delivered") {
+            delivered++;
+            sales += Number(order.total || 0);
+        } else {
+            pending++;
+        }
+
+        let products = "";
+
+        if (order.items) {
+            order.items.forEach((item) => {
+                products += `<li>${item.name} × ${item.qty || 1} - ₹${item.price}</li>`;
+            });
+        }
+
+        ordersDiv.innerHTML += `
+        <div class="product">
+
+            <h3>👤 ${order.name || ""}</h3>
+            <p><b>Order ID:</b> ${order.orderId || ""}</p>
+
+            <p>📞 ${order.mobile || ""}</p>
+
+            <p>📍 ${order.address || ""}</p>
+
+            <p>📅 ${order.createdAt || ""}</p>
+
+            <p><b>💰 Total : ₹${order.total || 0}</b></p>
+
+            <p>📌 Status : ${order.status === "Delivered" ? "Delivered" : "Pending"}</p>
+
+            <h4>🛒 Products</h4>
+
+            <ul>
+                ${products}
+            </ul>
+
+            
+
+            <button onclick="deliverOrder('${orderDoc.id}')">🚚 Delivered</button>
+
+            <button onclick="deleteOrder('${orderDoc.id}')">🗑️ Delete</button>
+
+            <hr>
+
+        </div>
+`;
+});
+
+       
+
+   
+
+    document.getElementById("totalOrders").innerText = total;
+    document.getElementById("pendingOrders").innerText = pending;
+    document.getElementById("deliveredOrders").innerText = delivered;
+    document.getElementById("totalSales").innerText = "₹" + sales;
+
+});
+
+}
+
+
+
+
+window.deliverOrder=async function(id){
+
+await updateDoc(doc(db,"orders",id),{
+status:"Delivered"
+});
+
+loadOrders();
+
+}
+
+window.deleteOrder=async function(id){
+
+if(confirm("Delete Order?")){
+const orderRef = doc(db, "orders", id);
+const orderSnap = await getDoc(orderRef);
+const order = orderSnap.data();
+if (order.items) {
+  for (const item of order.items) {
+
+    const productQuery = query(
+      collection(db, "products"),
+      where("name", "==", item.name)
+    );
+
+    const productSnap = await getDocs(productQuery);
+
+    productSnap.forEach(async (productDoc) => {
+      const product = productDoc.data();
+
+      await updateDoc(doc(db, "products", productDoc.id), {
+        stock: (product.stock || 0) + (item.qty || 1)
+      });
+    });
+  }
+}
+await deleteDoc(doc(db,"orders",id));
+
+loadOrders();
+
+}
+
+}
+
+window.addProduct=async function(){
+
+const name=document.getElementById("pname").value;
+
+const price=Number(document.getElementById("pprice").value);
+const stock = Number(document.getElementById("pstock").value);
+
+
+const file = document.getElementById("pimage").files[0];
+
+let image = "";
+
+if (file) {
+
+    const formData = new FormData();
+
+    formData.append("file", file);
+    formData.append("upload_preset", "freshbasket");
+
+    const response = await fetch(
+        "https://api.cloudinary.com/v1_1/eztfqlex/image/upload",
+        {
+            method: "POST",
+            body: formData
+        }
+    );
+
+    const data = await response.json();
+
+    image = data.secure_url;
+}
+if (window.editId) {
+
+   const updateData = {
+    name,
+    price,
+    stock
+};
+
+    if (image) {
+        updateData.image = image;
+    }
+
+    await updateDoc(doc(db, "products", window.editId), updateData);
+
+    window.editId = null;
+    alert("Product Updated");
+
+} else {
+
+    await addDoc(collection(db, "products"), {
+    name,
+    price,
+    stock,
+    image
+});
+
+    alert("Product Added");
+}
+
+loadProducts();
+
+
+
+
+document.getElementById("pname").value = "";
+document.getElementById("pprice").value = "";
+document.getElementById("pstock").value = "";
+document.getElementById("pimage").value = "";
+
+
+}
+async function loadProducts(){
+
+const snapshot = await getDocs(collection(db,"products"));
+
+const productsDiv = document.getElementById("products");
+
+productsDiv.innerHTML = "<hr><h2>🛒 Product List</h2>";
+
+snapshot.forEach((productDoc)=>{
+
+const product = productDoc.data();
+
+productsDiv.innerHTML += `
+<div class="product product-card">
+<img src="${product.image}" width="80">
+<h3>${product.name}</h3>
+<p>₹${product.price}</p>
+<p>Stock : ${product.stock || 0}</p>
+<button onclick="editProduct('${productDoc.id}','${product.name}',${product.price},${product.stock || 0},'${product.image}')">✏️ Edit</button>
+<button onclick="deleteProduct('${productDoc.id}')">🗑️ Delete</button>
+<hr>
+</div>
+`;
+
+});
+
+}
+window.editProduct = function(id, name, price, stock, image){
+document.getElementById("pname").value = name;
+document.getElementById("pprice").value = price;
+document.getElementById("pstock").value = stock;
+document.getElementById("pimage").value = "";
+
+window.editId = id;
+document.getElementById("addBtn").innerText = "Update Product";
+
+}
+window.deleteProduct = async function(id){
+
+if(confirm("Delete Product?")){
+
+await deleteDoc(doc(db,"products",id));
+
+loadProducts();
+
+}
+
+}
+window.searchProducts = function(){
+
+    const text = document.getElementById("searchProduct").value.toLowerCase();
+
+    const cards = document.querySelectorAll(".product-card");
+
+    cards.forEach(card => {
+
+        if(card.innerText.toLowerCase().includes(text)){
+            card.style.display = "block";
+        }else{
+            card.style.display = "none";
+        }
+
+    });
+
+}
+</script>
+
+</body>
+</html>

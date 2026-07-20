@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>🛒 Checkout</h1>
+
+<form id="checkoutForm">
+    <input type="text" id="name" placeholder="Your Name" required>
+
+    <input type="tel" id="mobile" placeholder="Mobile Number" required>
+    <textarea id="address" placeholder="Delivery Address" rows="4" required></textarea>
+    <button type="submit">Place Order</button>
+</form>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+import {
+  getFirestore,
+  collection,
+  addDoc,
+  doc,
+  getDoc,
+  updateDoc
+} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyD3D91w26PjdYe0Go_3iUK9kJb533Sw5vT0",
+  authDomain: "fresh-basket-mayapur.firebaseapp.com",
+  projectId: "fresh-basket-mayapur",
+  storageBucket: "fresh-basket-mayapur.firebasestorage.app",
+  messagingSenderId: "440818978491",
+  appId: "1:440818978491:web:2e7a8f74b951e85a62239e"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+document.getElementById("checkoutForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const items = JSON.parse(localStorage.getItem("cart")) || [];
+
+    const order = {
+        orderId: "FB-" + Date.now(),
+        name: document.getElementById("name").value,
+mobile: document.getElementById("mobile").value,
+address: document.getElementById("address").value,
+        items: items,
+        total: items.reduce((sum, item) => sum + item.price, 0),
+       createdAt: new Date().toLocaleString("en-IN")
+    };
+console.log(order);
+alert(JSON.stringify(order));
+    await addDoc(collection(db, "orders"), order);
+for (const item of items) {
+  const productRef = doc(db, "products", item.id);
+
+  const productSnap = await getDoc(productRef);
+
+  if (productSnap.exists()) {
+    const data = productSnap.data();
+
+    await updateDoc(productRef, {
+      stock: Math.max((data.stock || 0) - (item.qty || 1), 0)
+    });
+  }
+}
+    alert("✅ Order Saved to Firebase!");
+
+    localStorage.removeItem("cart");
+
+    window.location.href = "index.html";
+});
+
+</script>
+</body>
+</html>

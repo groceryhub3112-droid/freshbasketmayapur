@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Fresh Basket Mayapur</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header>
+    <h1>🥬 Fresh Basket Mayapur</h1>
+    <p>Fresh Fruits & Vegetables Delivered to Your Door</p>
+</header>
+
+<nav>
+    <a href="#">Home</a>
+    <a href="#">Products</a>
+    <a href="#">About</a>
+    <a href="#">Contact</a>
+    <a href="cart.html">🛒 Cart (<span id="cart-count">0</span>)</a>
+</nav>
+
+<div class="search-box">
+    <input type="text" id="search" placeholder="Search vegetables, fruits, groceries...">
+</div>
+<section class="hero">
+
+   
+
+    <div class="hero-image">
+        <img src="banner.png" alt="Fresh Basket">
+    </div>
+
+</section>
+<div class="categories">
+
+   <div class="category" onclick="filterCategory('vegetables')">🥬 Vegetables</div>
+
+<div class="category" onclick="filterCategory('fruits')">🍎 Fruits</div>
+
+<div class="category" onclick="filterCategory('grocery')">🛒 Grocery</div>
+
+<div class="category" onclick="filterCategory('dairy')">🥛 Dairy</div>
+
+<div class="category" onclick="filterCategory('drinks')">🥤 Drinks</div>
+
+<div class="category" onclick="filterCategory('snacks')">🍪 Snacks</div>
+
+<div class="category" onclick="filterCategory('all')">🏠 All Products</div>
+    
+
+</div>
+<h2>Fresh Vegetables</h2>
+<div id="products"></div>
+<script type="module" src="script.js"></script>
+</body>
+</html>

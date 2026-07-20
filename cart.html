@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>🛒 Shopping Cart</h1>
+
+<div id="cart-items"></div>
+
+<button onclick="history.back()">⬅ Back to Shop</button>
+<br><br>
+
+<a href="checkout.html">
+    <button>✅ Proceed to Checkout</button>
+</a>
+
+<script>
+let items = JSON.parse(localStorage.getItem("cart")) || [];
+let cartDiv = document.getElementById("cart-items");
+
+function removeItem(index) {
+    items.splice(index, 1);
+    localStorage.setItem("cart", JSON.stringify(items));
+    location.reload();
+}
+
+if (items.length > 0) {
+    let html = "";
+    let total = 0;
+
+    items.forEach((item, index) => {
+        let qty = item.qty || 1;
+        html += `
+        <p>
+            ${item.name} - ₹${item.price} × ${qty}
+            <button onclick="removeItem(${index})">❌ Remove</button>
+        </p>
+        `;
+        total += item.price * qty;
+    });
+
+    html += `<h3>Total: ₹${total}</h3>`;
+    cartDiv.innerHTML = html;
+} else {
+    cartDiv.innerHTML = "<p>Your cart is empty.</p>";
+}
+
+window.removeItem = removeItem;
+</script>
+</body>
+</html>

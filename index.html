@@ -1,57 +1,123 @@
 <!DOCTYPE html>
-<html>
+<html lang="bn">
 <head>
-    <title>Fresh Basket Mayapur</title>
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WATER HUB 2.0</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#eaf8ff;
+text-align:center;
+}
+
+header{
+background:#0099ff;
+color:white;
+padding:20px;
+}
+
+header h1{
+margin:0;
+font-size:40px;
+}
+
+.hero{
+padding:40px 20px;
+}
+
+.hero h2{
+color:#0066cc;
+}
+
+.products{
+display:flex;
+flex-wrap:wrap;
+justify-content:center;
+gap:15px;
+padding:20px;
+}
+
+.card{
+background:white;
+padding:15px;
+width:170px;
+border-radius:12px;
+box-shadow:0 2px 8px rgba(0,0,0,.2);
+}
+
+.card h3{
+margin:10px 0;
+color:#0077cc;
+}
+
+.footer{
+background:#003366;
+color:white;
+padding:20px;
+margin-top:30px;
+}
+
+.btn{
+display:inline-block;
+padding:12px 20px;
+margin:10px;
+background:#00aa55;
+color:white;
+text-decoration:none;
+border-radius:8px;
+}
+</style>
+
 </head>
 
 <body>
 
 <header>
-    <h1>🥬 Fresh Basket Mayapur</h1>
-    <p>Fresh Fruits & Vegetables Delivered to Your Door</p>
+<h1>💧 WATER HUB 2.0</h1>
+<p>Pure Drinking Water</p>
 </header>
 
-<nav>
-    <a href="#">Home</a>
-    <a href="#">Products</a>
-    <a href="#">About</a>
-    <a href="#">Contact</a>
-    <a href="cart.html">🛒 Cart (<span id="cart-count">0</span>)</a>
-</nav>
+<div class="hero">
+<h2>আপনার বাড়িতে বিশুদ্ধ পানীয় জল</h2>
 
-<div class="search-box">
-    <input type="text" id="search" placeholder="Search vegetables, fruits, groceries...">
-</div>
-<section class="hero">
+<p><b>📍 Banpukur, Ballal Sen Dhipi</b></p>
 
-   
+<p>📞 7866945566 | 6297674971</p>
 
-    <div class="hero-image">
-        <img src="banner.png" alt="Fresh Basket">
-    </div>
+<p>🚚 ৫ কিলোমিটারের মধ্যে ফ্রি ডেলিভারি</p>
 
-</section>
-<div class="categories">
+<a class="btn" href="tel:7866945566">📞 Call Now</a>
 
-   <div class="category" onclick="filterCategory('vegetables')">🥬 Vegetables</div>
-
-<div class="category" onclick="filterCategory('fruits')">🍎 Fruits</div>
-
-<div class="category" onclick="filterCategory('grocery')">🛒 Grocery</div>
-
-<div class="category" onclick="filterCategory('dairy')">🥛 Dairy</div>
-
-<div class="category" onclick="filterCategory('drinks')">🥤 Drinks</div>
-
-<div class="category" onclick="filterCategory('snacks')">🍪 Snacks</div>
-
-<div class="category" onclick="filterCategory('all')">🏠 All Products</div>
-    
+<a class="btn" href="https://wa.me/917866945566">WhatsApp</a>
 
 </div>
-<h2>Fresh Vegetables</h2>
-<div id="products"></div>
-<script type="module" src="script.js"></script>
+
+<h2>Available Bottle Size</h2>
+
+<div class="products">
+
+<div class="card"><h3>250 ml</h3></div>
+<div class="card"><h3>500 ml</h3></div>
+<div class="card"><h3>1 Litre</h3></div>
+<div class="card"><h3>2 Litre</h3></div>
+<div class="card"><h3>5 Litre</h3></div>
+<div class="card"><h3>10 Litre</h3></div>
+<div class="card"><h3>20 Litre</h3></div>
+
+</div>
+
+<div class="footer">
+
+<h3>WATER HUB 2.0</h3>
+
+<p>বাংলা | English</p>
+
+<p>Thank You ❤️</p>
+
+</div>
+
 </body>
 </html>
